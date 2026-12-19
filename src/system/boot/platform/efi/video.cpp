@@ -7,6 +7,11 @@
 #include "video.h"
 
 #include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <zlib.h>
+
+#include "windows12_boot_animation_data.h"
 
 #include <boot/kernel_args.h>
 #include <boot/menu.h>
@@ -292,6 +297,66 @@ platform_switch_to_logo(void)
 			* ((depth + 7) / 8);
 
 	video_display_splash(gKernelArgs.frame_buffer.physical_buffer.start);
+
+	// Windows 12 startup animation. The generated W12A data is added by the
+	// image workflow before Jam compiles this EFI platform source.
+	const uint8_t* data = kWindows12BootAnimationData;
+	const size_t dataSize = kWindows12BootAnimationDataSize;
+	if (dataSize < 12 || memcmp(data, "W12A", 4) != 0
+		|| data[4] != 1 || data[5] != 0) {
+		return;
+	}
+
+	uint16 width = data[6] | (uint16(data[7]) << 8);
+	uint16 height = data[8] | (uint16(data[9]) << 8);
+	uint16 frameCount = data[10] | (uint16(data[11]) << 8);
+	if (width == 0 || height == 0 || width > 1024 || height > 768
+		|| frameCount == 0) {
+		return;
+	}
+
+	size_t rgbSize = size_t(width) * height * 3;
+	uint8* framePixels = (uint8*)malloc(rgbSize);
+	if (framePixels == NULL)
+		return;
+
+	// Replace the stock Haiku splash with the Windows 12 animation canvas.
+	size_t screenSize = min_c(gKernelArgs.frame_buffer.bytes_per_row
+		* gKernelArgs.frame_buffer.height,
+		gKernelArgs.frame_buffer.physical_buffer.size);
+	memset((void*)gKernelArgs.frame_buffer.physical_buffer.start, 0, screenSize);
+
+	const uint8_t* cursor = data + 12;
+	const uint8_t* end = data + dataSize;
+	uint16 left = (gKernelArgs.frame_buffer.width > width)
+		? (gKernelArgs.frame_buffer.width - width) / 2 : 0;
+	uint16 top = (gKernelArgs.frame_buffer.height > height)
+		? (gKernelArgs.frame_buffer.height - height) / 2 : 0;
+
+	for (uint16 frame = 0; frame < frameCount; frame++) {
+		if (size_t(end - cursor) < 6)
+			break;
+		uint16 duration = cursor[0] | (uint16(cursor[1]) << 8);
+		uint32 compressedSize = uint32(cursor[2])
+			| (uint32(cursor[3]) << 8) | (uint32(cursor[4]) << 16)
+			| (uint32(cursor[5]) << 24);
+		cursor += 6;
+		if (compressedSize > size_t(end - cursor))
+			break;
+
+		uLongf outputSize = rgbSize;
+		if (uncompress(framePixels, &outputSize, cursor, compressedSize) != Z_OK
+			|| outputSize != rgbSize) {
+			break;
+		}
+
+		video_blit_image(gKernelArgs.frame_buffer.physical_buffer.start,
+			framePixels, width, height, width, left, top);
+		kBootServices->Stall(uint64(duration) * 1000);
+		cursor += compressedSize;
+	}
+
+	free(framePixels);
 }
 
 
