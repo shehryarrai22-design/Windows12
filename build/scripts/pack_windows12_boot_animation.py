@@ -71,16 +71,16 @@ def main() -> None:
         payload = args.output.read_bytes()
         args.c_header.parent.mkdir(parents=True, exist_ok=True)
         with args.c_header.open("w", encoding="utf-8") as header:
-            header.write("/* Generated from the Windows 12 boot GIF. Do not edit. */\\n")
-            header.write("#ifndef WINDOWS12_BOOT_ANIMATION_DATA_H\\n#define WINDOWS12_BOOT_ANIMATION_DATA_H\\n")
-            header.write("#include <stdint.h>\\n")
-            header.write("static const uint8_t kWindows12BootAnimationData[] = {\\n")
+            header.write("/* Generated from the Windows 12 boot GIF. Do not edit. */\n")
+            header.write("#ifndef WINDOWS12_BOOT_ANIMATION_DATA_H\n#define WINDOWS12_BOOT_ANIMATION_DATA_H\n")
+            header.write("#include <stdint.h>\n")
+            header.write("static const uint8_t kWindows12BootAnimationData[] = {\n")
             for offset in range(0, len(payload), 12):
                 chunk = payload[offset:offset + 12]
-                header.write("\\t" + ", ".join(f"0x{byte:02x}" for byte in chunk) + ",\\n")
-            header.write("};\\n")
-            header.write(f"static const unsigned int kWindows12BootAnimationDataSize = {len(payload)};\\n")
-            header.write("#endif\\n")
+                header.write("\t" + ", ".join(f"0x{byte:02x}" for byte in chunk) + ",\n")
+            header.write("};\n")
+            header.write(f"static const unsigned int kWindows12BootAnimationDataSize = {len(payload)};\n")
+            header.write("#endif\n")
         print(f"C header: {args.c_header} ({len(payload):,} bytes)")
 
     print(f"Packed animation: {args.output}")
