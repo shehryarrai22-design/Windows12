@@ -28,6 +28,10 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Set Windows 12 source revision tag
+        run: |
+          git tag hrevWindows12
+
       - name: Install Haiku build dependencies
         run: |
           sudo apt-get update
