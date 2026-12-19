@@ -17,12 +17,16 @@ HEADER = struct.Struct("<4sHHHH")
 FRAME_HEADER = struct.Struct("<HI")
 MAGIC = b"W12A"
 VERSION = 1
+MAX_WIDTH = 1024
+MAX_HEIGHT = 768
+
 
 def pack_frame(data: bytes) -> bytes:
-    """Encode RGB bytes with a freestanding RLE/literal format."""
+    """Encode RGB bytes with RLE packets of at most 128 bytes."""
     out = bytearray()
     i = 0
     size = len(data)
+
     while i < size:
         run = 1
         while i + run < size and data[i + run] == data[i] and run < 128:
@@ -31,21 +35,25 @@ def pack_frame(data: bytes) -> bytes:
             out.extend((0x80 | (run - 1), data[i]))
             i += run
             continue
+
+        # Literal packets must never exceed 128 bytes because the high bit
+        # marks a repeated-byte packet in the bootloader decoder.
         start = i
-        i += run
         while i < size and i - start < 128:
             next_run = 1
-            while i + next_run < size and data[i + next_run] == data[i] and next_run < 3:
+            while (i + next_run < size and data[i + next_run] == data[i]
+                    and next_run < 3):
                 next_run += 1
             if next_run >= 3:
                 break
-            i += next_run
+            take = min(next_run, 128 - (i - start))
+            i += take
+
         literal = data[start:i]
         out.append(len(literal) - 1)
         out.extend(literal)
+
     return bytes(out)
-MAX_WIDTH = 1024
-MAX_HEIGHT = 768
 
 
 def main() -> None:
@@ -97,16 +105,16 @@ def main() -> None:
         payload = args.output.read_bytes()
         args.c_header.parent.mkdir(parents=True, exist_ok=True)
         with args.c_header.open("w", encoding="utf-8") as header:
-            header.write("/* Generated from the Windows 12 boot GIF. Do not edit. */\n")
-            header.write("#ifndef WINDOWS12_BOOT_ANIMATION_DATA_H\n#define WINDOWS12_BOOT_ANIMATION_DATA_H\n")
-            header.write("#include <stdint.h>\n")
-            header.write("static const uint8_t kWindows12BootAnimationData[] = {\n")
+            header.write("/* Generated from the Windows 12 boot GIF. Do not edit. */\\n")
+            header.write("#ifndef WINDOWS12_BOOT_ANIMATION_DATA_H\\n#define WINDOWS12_BOOT_ANIMATION_DATA_H\\n")
+            header.write("#include <stdint.h>\\n")
+            header.write("static const uint8_t kWindows12BootAnimationData[] = {\\n")
             for offset in range(0, len(payload), 12):
                 chunk = payload[offset:offset + 12]
-                header.write("\t" + ", ".join(f"0x{byte:02x}" for byte in chunk) + ",\n")
-            header.write("};\n")
-            header.write(f"static const unsigned int kWindows12BootAnimationDataSize = {len(payload)};\n")
-            header.write("#endif\n")
+                header.write("\\t" + ", ".join(f"0x{byte:02x}" for byte in chunk) + ",\\n")
+            header.write("};\\n")
+            header.write(f"static const unsigned int kWindows12BootAnimationDataSize = {len(payload)};\\n")
+            header.write("#endif\\n")
         print(f"C header: {args.c_header} ({len(payload):,} bytes)")
 
     print(f"Packed animation: {args.output}")
