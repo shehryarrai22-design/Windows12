@@ -46,8 +46,11 @@ jobs:
               print(f"Extracted {len(list(output.glob('*.png')))} PNG frames.")
           PY
 
-      - name: Pack frames for bootloader integration
-        run: python build/scripts/pack_windows12_boot_animation.py windows12-boot.gif.gif windows12-boot-animation.w12anim
+      - name: Pack animation and generate bootloader C data
+        run: >-
+          python build/scripts/pack_windows12_boot_animation.py
+          windows12-boot.gif.gif windows12-boot-animation.w12anim
+          --c-header windows12-boot-animation-data.h
 
       - name: Upload extracted frames
         uses: actions/upload-artifact@v4
@@ -61,4 +64,11 @@ jobs:
         with:
           name: windows12-boot-animation-pack
           path: windows12-boot-animation.w12anim
+          if-no-files-found: error
+
+      - name: Upload generated bootloader data header
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows12-boot-animation-c-header
+          path: windows12-boot-animation-data.h
           if-no-files-found: error
