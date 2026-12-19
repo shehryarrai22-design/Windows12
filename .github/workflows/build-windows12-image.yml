@@ -35,13 +35,13 @@ jobs:
             autoconf automake bison build-essential curl flex gawk gettext git \
             libexpat1-dev libgmp-dev libiconv-hook-dev libmpc-dev libmpfr-dev \
             libssl-dev libtool libzstd-dev nasm ncurses-dev python3 python3-pip \
-            texinfo unzip wget xorriso zlib1g-dev
+            texinfo unzip wget xorriso zlib1g-dev attr
 
       - name: Check out Haiku build tools
-        run: git clone --depth 1 https://review.haiku-os.org/buildtools.git ../buildtools
+        run: git clone --depth 1 https://review.haiku-os.org/buildtools.git buildtools
 
       - name: Build Jam
-        working-directory: ../buildtools/jam
+        working-directory: buildtools/jam
         run: |
           make
           ./jam0 -sBINDIR="$HOME/bin" install
