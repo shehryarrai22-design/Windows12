@@ -1,0 +1,53 @@
+name: Prepare Windows 12 boot animation frames
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - haiku-customization
+    paths:
+      - windows12-boot.gif.gif
+      - .github/workflows/prepare-boot-animation.yml
+
+permissions:
+  contents: read
+
+jobs:
+  extract-frames:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Windows12 branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GIF processing library
+        run: python -m pip install Pillow
+
+      - name: Extract every GIF frame as PNG
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageSequence
+
+          source = Path("windows12-boot.gif.gif")
+          output = Path("windows12-boot-frames")
+          output.mkdir(exist_ok=True)
+
+          with Image.open(source) as gif:
+              print(f"GIF size: {gif.size[0]}x{gif.size[1]}")
+              print(f"Frame count: {getattr(gif, 'n_frames', 1)}")
+              for index, frame in enumerate(ImageSequence.Iterator(gif)):
+                  frame.convert("RGB").save(output / f"frame-{index:03d}.png", optimize=True)
+              print(f"Extracted {len(list(output.glob('*.png')))} PNG frames.")
+          PY
+
+      - name: Upload extracted frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows12-boot-frames
+          path: windows12-boot-frames/
+          if-no-files-found: error
