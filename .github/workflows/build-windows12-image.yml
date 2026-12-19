@@ -1,0 +1,76 @@
+name: Build Windows 12 Haiku UEFI image
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - haiku-customization
+    paths:
+      - ".github/workflows/build-windows12-image.yml"
+      - "src/**"
+      - "headers/**"
+      - "build/**"
+      - "data/**"
+      - "Jamfile"
+      - "Jamrules"
+      - "configure"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    steps:
+      - name: Check out Windows 12 source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Haiku build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf automake bison build-essential curl flex gawk gettext git \
+            libexpat1-dev libgmp-dev libiconv-hook-dev libmpc-dev libmpfr-dev \
+            libssl-dev libtool libzstd-dev nasm ncurses-dev python3 python3-pip \
+            texinfo unzip wget xorriso zlib1g-dev
+
+      - name: Check out Haiku build tools
+        run: git clone --depth 1 https://review.haiku-os.org/buildtools.git ../buildtools
+
+      - name: Build Jam
+        working-directory: ../buildtools/jam
+        run: |
+          make
+          ./jam0 -sBINDIR="$HOME/bin" install
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Configure x86_64 cross-build
+        run: |
+          mkdir -p generated.x86_64
+          cd generated.x86_64
+          ../configure --cross-tools-source ../buildtools --build-cross-tools x86_64
+
+      - name: Build UEFI-capable anyboot ISO
+        run: |
+          cd generated.x86_64
+          jam -q @nightly-anyboot
+
+      - name: Verify image output
+        run: |
+          set -euo pipefail
+          image="generated.x86_64/haiku-nightly-anyboot.iso"
+          test -s "$image"
+          file "$image"
+          sha256sum "$image"
+          ls -lh "$image"
+
+      - name: Upload Windows 12 test ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows12-uefi-test-iso
+          path: generated.x86_64/haiku-nightly-anyboot.iso
+          if-no-files-found: error
+          retention-days: 7
