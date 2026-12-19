@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
-#include <zlib.h>
 
 #include "windows12_boot_animation_data.h"
 
@@ -344,16 +343,40 @@ platform_switch_to_logo(void)
 		if (compressedSize > size_t(end - cursor))
 			break;
 
-		uLongf outputSize = rgbSize;
-		if (uncompress(framePixels, &outputSize, cursor, compressedSize) != Z_OK
-			|| outputSize != rgbSize) {
-			break;
+		// Decode the packer's freestanding RLE/literal frame format.
+		const uint8* frameEnd = cursor + compressedSize;
+		size_t decoded = 0;
+		bool validFrame = true;
+		while (cursor < frameEnd && decoded < rgbSize) {
+			uint8 token = *cursor++;
+			size_t count = (token & 0x7f) + 1;
+			if (count > rgbSize - decoded) {
+				validFrame = false;
+				break;
+			}
+			if (token & 0x80) {
+				if (cursor >= frameEnd) {
+					validFrame = false;
+					break;
+				}
+				memset(framePixels + decoded, *cursor++, count);
+			} else {
+				if (count > size_t(frameEnd - cursor)) {
+					validFrame = false;
+					break;
+				}
+				memcpy(framePixels + decoded, cursor, count);
+				cursor += count;
+			}
+			decoded += count;
 		}
+		if (!validFrame || decoded != rgbSize || cursor != frameEnd)
+			break;
 
 		video_blit_image(gKernelArgs.frame_buffer.physical_buffer.start,
 			framePixels, width, height, width, left, top);
 		kBootServices->Stall(uint64(duration) * 1000);
-		cursor += compressedSize;
+		cursor = frameEnd;
 	}
 
 	free(framePixels);
