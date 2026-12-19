@@ -3,13 +3,12 @@
 
 W12A v1 layout (little-endian):
   Header: magic[4], version:u16, width:u16, height:u16, frame_count:u16
-  Repeated frame records: duration_ms:u16, compressed_size:u32, zlib(RGB bytes)
+  Repeated frame records: duration_ms:u16, compressed_size:u32, W12RLE(RGB bytes)
 """
 from __future__ import annotations
 
 import argparse
 import struct
-import zlib
 from pathlib import Path
 
 from PIL import Image, ImageSequence
@@ -18,6 +17,33 @@ HEADER = struct.Struct("<4sHHHH")
 FRAME_HEADER = struct.Struct("<HI")
 MAGIC = b"W12A"
 VERSION = 1
+
+def pack_frame(data: bytes) -> bytes:
+    """Encode RGB bytes with a freestanding RLE/literal format."""
+    out = bytearray()
+    i = 0
+    size = len(data)
+    while i < size:
+        run = 1
+        while i + run < size and data[i + run] == data[i] and run < 128:
+            run += 1
+        if run >= 3:
+            out.extend((0x80 | (run - 1), data[i]))
+            i += run
+            continue
+        start = i
+        i += run
+        while i < size and i - start < 128:
+            next_run = 1
+            while i + next_run < size and data[i + next_run] == data[i] and next_run < 3:
+                next_run += 1
+            if next_run >= 3:
+                break
+            i += next_run
+        literal = data[start:i]
+        out.append(len(literal) - 1)
+        out.extend(literal)
+    return bytes(out)
 MAX_WIDTH = 1024
 MAX_HEIGHT = 768
 
@@ -51,7 +77,7 @@ def main() -> None:
                 duration = int(frame.info.get("duration", gif.info.get("duration", 100)))
                 duration = max(10, min(65535, duration))
                 rgb = frame.convert("RGB").tobytes()
-                compressed = zlib.compress(rgb, level=9)
+                compressed = pack_frame(rgb)
                 if len(compressed) > 0xFFFFFFFF:
                     raise SystemExit(f"Frame {index} is too large")
                 output.write(FRAME_HEADER.pack(duration, len(compressed)))
