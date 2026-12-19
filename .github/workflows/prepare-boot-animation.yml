@@ -7,6 +7,7 @@ on:
       - haiku-customization
     paths:
       - windows12-boot.gif.gif
+      - build/scripts/pack_windows12_boot_animation.py
       - .github/workflows/prepare-boot-animation.yml
 
 permissions:
@@ -45,9 +46,19 @@ jobs:
               print(f"Extracted {len(list(output.glob('*.png')))} PNG frames.")
           PY
 
+      - name: Pack frames for bootloader integration
+        run: python build/scripts/pack_windows12_boot_animation.py windows12-boot.gif.gif windows12-boot-animation.w12anim
+
       - name: Upload extracted frames
         uses: actions/upload-artifact@v4
         with:
           name: windows12-boot-frames
           path: windows12-boot-frames/
+          if-no-files-found: error
+
+      - name: Upload packed animation
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows12-boot-animation-pack
+          path: windows12-boot-animation.w12anim
           if-no-files-found: error
