@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080e25">
+  <title>Windows 12 — Dream Bigger. Go Further.</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="desktop" id="desktop">
+    <div class="aurora aurora-one"></div><div class="aurora aurora-two"></div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"><i></i><i></i><i></i><i></i></span><span>Windows <b>12</b></span></div>
+      <div class="top-status"><span class="status-dot"></span> Windows 12 Preview</div>
+      <div class="top-right"><span id="top-date"></span><span id="top-clock"></span></div>
+    </header>
+
+    <section class="desktop-icons" aria-label="Desktop shortcuts">
+      <button class="desktop-icon" data-app="computer"><span class="icon-tile computer">▣</span><span>This PC</span></button>
+      <button class="desktop-icon" data-app="browser"><span class="icon-tile browser">◉</span><span>Browser</span></button>
+      <button class="desktop-icon" data-app="settings"><span class="icon-tile settings">⚙</span><span>Settings</span></button>
+      <button class="desktop-icon" data-app="about"><span class="icon-tile about">✦</span><span>About Windows 12</span></button>
+    </section>
+
+    <section class="welcome-card">
+      <div class="welcome-copy">
+        <div class="eyebrow"><span></span> A NEW EXPERIENCE</div>
+        <h1>Dream bigger.<br><em>Go further.</em></h1>
+        <p>Welcome to Windows 12. A fresh desktop experience, designed around you.</p>
+        <button class="primary-button" id="explore-button">Explore Windows 12 <span>→</span></button>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+        <div class="glass-logo"><span></span><span></span><span></span><span></span></div>
+        <div class="glow-point"></div>
+      </div>
+      <div class="card-foot"><span> MIDNIGHT AURORA</span><span>DESIGNED BY SHEHRYAR RAI</span></div>
+    </section>
+
+    <div class="desktop-note"><span class="note-icon">✧</span><span>Make this space yours.</span></div>
+
+    <nav class="taskbar" aria-label="Taskbar">
+      <button class="taskbar-button start-button" id="start-button" aria-label="Open Start menu"><span class="brand-mark small"><i></i><i></i><i></i><i></i></span></button>
+      <button class="taskbar-button search-button" id="search-button"><span>⌕</span><span>Search</span></button>
+      <div class="taskbar-pins">
+        <button class="taskbar-button pin" data-app="computer" aria-label="This PC">▣</button>
+        <button class="taskbar-button pin" data-app="browser" aria-label="Browser">◉</button>
+        <button class="taskbar-button pin" data-app="settings" aria-label="Settings">⚙</button>
+      </div>
+      <div class="taskbar-spacer"></div>
+      <button class="system-tray" id="tray-button"><span>⌃</span><span>◖</span><span>◧</span><span id="tray-clock"></span></button>
+    </nav>
+
+    <section class="start-menu hidden" id="start-menu">
+      <div class="start-search">⌕ <span>Search for apps, settings, and documents</span></div>
+      <div class="start-heading"><b>Pinned</b><span>All apps　›</span></div>
+      <div class="pinned-grid">
+        <button data-app="computer"><span class="app-icon blue">▣</span>This PC</button>
+        <button data-app="browser"><span class="app-icon cyan">◉</span>Browser</button>
+        <button data-app="settings"><span class="app-icon purple">⚙</span>Settings</button>
+        <button data-app="about"><span class="app-icon pink">✦</span>About</button>
+      </div>
+      <div class="start-bottom"><span class="user-avatar">SR</span><b>Windows 12 User</b><button id="power-button" title="Power">⏻</button></div>
+    </section>
+
+    <section class="app-window hidden" id="app-window">
+      <header class="window-titlebar"><span id="window-title">Windows 12</span><button id="close-window" aria-label="Close window">×</button></header>
+      <div class="window-content" id="window-content"></div>
+    </section>
+    <div class="toast hidden" id="toast"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
