@@ -43,3 +43,12 @@ document.addEventListener("keydown",event=>{
 });
 updateClock();
 setInterval(updateClock,15000);
+
+
+// Play the Windows 12 startup animation before showing the desktop.
+window.addEventListener("load", () => {
+  const bootScreen = document.getElementById("boot-screen");
+  if (!bootScreen) return;
+  window.setTimeout(() => bootScreen.classList.add("is-finished"), 5200);
+  window.setTimeout(() => bootScreen.remove(), 5900);
+});
