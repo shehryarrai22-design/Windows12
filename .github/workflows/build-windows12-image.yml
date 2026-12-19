@@ -38,7 +38,7 @@ jobs:
           sudo apt-get install -y \
             autoconf automake bison build-essential curl flex gawk gettext git \
             libexpat1-dev libgmp-dev libiconv-hook-dev libmpc-dev libmpfr-dev \
-            libssl-dev libtool libzstd-dev nasm ncurses-dev python3 python3-pip \
+            libssl-dev libtool libzstd-dev nasm ncurses-dev python3 python3-pip python3-pil \
             texinfo unzip wget xorriso zlib1g-dev attr
 
       - name: Check out Haiku build tools
