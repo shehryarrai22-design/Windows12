@@ -57,6 +57,13 @@ jobs:
           cd generated.x86_64
           ../configure --cross-tools-source ../buildtools --build-cross-tools x86_64
 
+      - name: Generate Windows 12 boot animation data
+        run: |
+          python3 build/scripts/pack_windows12_boot_animation.py \
+            windows12-boot.gif.gif \
+            /tmp/windows12-boot-animation.w12a \
+            --c-header src/system/boot/platform/efi/windows12_boot_animation_data.h
+
       - name: Build UEFI-capable anyboot ISO
         run: |
           cd generated.x86_64
