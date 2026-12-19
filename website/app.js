@@ -49,6 +49,6 @@ setInterval(updateClock,15000);
 window.addEventListener("load", () => {
   const bootScreen = document.getElementById("boot-screen");
   if (!bootScreen) return;
-  window.setTimeout(() => bootScreen.classList.add("is-finished"), 5200);
-  window.setTimeout(() => bootScreen.remove(), 5900);
+  window.setTimeout(() => bootScreen.classList.add("is-finished"), 2800);
+  window.setTimeout(() => bootScreen.remove(), 3250);
 });
