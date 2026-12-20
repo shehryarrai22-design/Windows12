@@ -66,29 +66,7 @@ boot_splash_uninit(void)
 void
 boot_splash_set_stage(int stage)
 {
-	TRACE("boot_splash_set_stage: stage=%d\n", stage);
-
-	if (sInfo == NULL || stage < 0 || stage >= BOOT_SPLASH_STAGE_MAX)
-		return;
-
-	int width, height, x, y;
-	compute_splash_icons_placement(sInfo->width, sInfo->height,
-		width, height, x, y);
-
-	int stageLeftEdge = width * stage / BOOT_SPLASH_STAGE_MAX;
-	int stageRightEdge = width * (stage + 1) / BOOT_SPLASH_STAGE_MAX;
-
-	BlitParameters params;
-	params.from = sUncompressedIcons;
-	params.fromWidth = kSplashIconsWidth;
-	params.fromLeft = stageLeftEdge;
-	params.fromTop = 0;
-	params.fromRight = stageRightEdge;
-	params.fromBottom = height;
-	params.to = (uint8*)sInfo->frame_buffer;
-	params.toBytesPerRow = sInfo->bytes_per_row;
-	params.toLeft = stageLeftEdge + x;
-	params.toTop = y;
-
-	blit(params, sInfo->depth);
+	// Windows 12: suppress the stock Haiku loading icons.
+	(void)stage;
+	return;
 }
