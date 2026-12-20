@@ -42,7 +42,7 @@ jobs:
             texinfo unzip wget xorriso zlib1g-dev attr
 
       - name: Check out Haiku build tools
-        run: git clone --depth 1 https://review.haiku-os.org/buildtools.git buildtools
+        run: git clone --depth 1 https://github.com/haiku/buildtools.git buildtools
 
       - name: Build Jam
         working-directory: buildtools/jam
