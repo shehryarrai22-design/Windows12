@@ -10,7 +10,6 @@
 #include <stdint.h>
 #include <string.h>
 
-#include "windows12_boot_animation_data.h"
 
 #include <boot/kernel_args.h>
 #include <boot/menu.h>
@@ -295,91 +294,9 @@ platform_switch_to_logo(void)
 	gKernelArgs.frame_buffer.bytes_per_row = sGraphicsOutput->Mode->Info->PixelsPerScanLine
 			* ((depth + 7) / 8);
 
-	video_display_splash(gKernelArgs.frame_buffer.physical_buffer.start);
+	// Windows 12: keep the firmware framebuffer untouched during boot.
+	// Do not draw the Haiku splash or the custom startup animation here.
 
-	// Windows 12 startup animation. The generated W12A data is added by the
-	// image workflow before Jam compiles this EFI platform source.
-	const uint8_t* data = kWindows12BootAnimationData;
-	const size_t dataSize = kWindows12BootAnimationDataSize;
-	if (dataSize < 12 || memcmp(data, "W12A", 4) != 0
-		|| data[4] != 1 || data[5] != 0) {
-		return;
-	}
-
-	uint16 width = data[6] | (uint16(data[7]) << 8);
-	uint16 height = data[8] | (uint16(data[9]) << 8);
-	uint16 frameCount = data[10] | (uint16(data[11]) << 8);
-	if (width == 0 || height == 0 || width > 1024 || height > 768
-		|| frameCount == 0) {
-		return;
-	}
-
-	size_t rgbSize = size_t(width) * height * 3;
-	uint8* framePixels = (uint8*)malloc(rgbSize);
-	if (framePixels == NULL)
-		return;
-
-	// Replace the stock Haiku splash with the Windows 12 animation canvas.
-	size_t screenSize = min_c(gKernelArgs.frame_buffer.bytes_per_row
-		* gKernelArgs.frame_buffer.height,
-		gKernelArgs.frame_buffer.physical_buffer.size);
-	memset((void*)gKernelArgs.frame_buffer.physical_buffer.start, 0, screenSize);
-
-	const uint8_t* cursor = data + 12;
-	const uint8_t* end = data + dataSize;
-	uint16 left = (gKernelArgs.frame_buffer.width > width)
-		? (gKernelArgs.frame_buffer.width - width) / 2 : 0;
-	uint16 top = (gKernelArgs.frame_buffer.height > height)
-		? (gKernelArgs.frame_buffer.height - height) / 2 : 0;
-
-	for (uint16 frame = 0; frame < frameCount; frame++) {
-		if (size_t(end - cursor) < 6)
-			break;
-		uint16 duration = cursor[0] | (uint16(cursor[1]) << 8);
-		uint32 compressedSize = uint32(cursor[2])
-			| (uint32(cursor[3]) << 8) | (uint32(cursor[4]) << 16)
-			| (uint32(cursor[5]) << 24);
-		cursor += 6;
-		if (compressedSize > size_t(end - cursor))
-			break;
-
-		// Decode the packer's freestanding RLE/literal frame format.
-		const uint8* frameEnd = cursor + compressedSize;
-		size_t decoded = 0;
-		bool validFrame = true;
-		while (cursor < frameEnd && decoded < rgbSize) {
-			uint8 token = *cursor++;
-			size_t count = (token & 0x7f) + 1;
-			if (count > rgbSize - decoded) {
-				validFrame = false;
-				break;
-			}
-			if (token & 0x80) {
-				if (cursor >= frameEnd) {
-					validFrame = false;
-					break;
-				}
-				memset(framePixels + decoded, *cursor++, count);
-			} else {
-				if (count > size_t(frameEnd - cursor)) {
-					validFrame = false;
-					break;
-				}
-				memcpy(framePixels + decoded, cursor, count);
-				cursor += count;
-			}
-			decoded += count;
-		}
-		if (!validFrame || decoded != rgbSize || cursor != frameEnd)
-			break;
-
-		video_blit_image(gKernelArgs.frame_buffer.physical_buffer.start,
-			framePixels, width, height, width, left, top);
-		kBootServices->Stall(uint64(duration) * 1000);
-		cursor = frameEnd;
-	}
-
-	free(framePixels);
 }
 
 
