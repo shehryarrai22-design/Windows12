@@ -910,7 +910,8 @@ fallback:
 			gKernelArgs.frame_buffer.physical_buffer.size, kDefaultPageFlags);
 	}
 
-	video_display_splash(sFrameBuffer);
+	// Windows 12: skip the BIOS/Legacy Haiku startup splash.
+	// The kernel will continue booting and display the Haiku desktop.
 }
 
 
