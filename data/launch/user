@@ -70,18 +70,9 @@ target installer {
 	job x-vnd.Haiku-Installer
 }
 
+# Windows 12 live USB: boot straight to the Haiku desktop.
+# Keep the first-boot prompt and installer targets available, but do not
+# launch the installation guide automatically when starting the live system.
 run {
-	if {
-		file_exists /system/bin/FirstBootPrompt
-		or {
-			not file_exists /boot/home/config/settings/Locale\ settings
-			read_only
-		}
-	}
-	then {
-		first_boot
-	}
-	else {
-		desktop
-	}
+	desktop
 }
