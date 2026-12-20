@@ -16,7 +16,6 @@
 
 #define __BOOTSPLASH_KERNEL__
 #include <boot/images.h>
-#include <boot/platform/generic/video_blitter.h>
 #include <boot/platform/generic/video_splash.h>
 
 #include <boot_item.h>
