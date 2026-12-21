@@ -133,11 +133,14 @@ KeyCommandMap::KeyEvent(const BMessage* keyMessage, BList* outList,
 	uint32 modifiers;
 	int32 key;
 
+	int32 rawChar;
 	if (keyMessage->FindInt32("modifiers", (int32*)&modifiers) == B_OK
-		&& keyMessage->FindInt32("key", &key) == B_OK) {
+		&& keyMessage->FindInt32("raw_char", &rawChar) == B_OK) {
 		// Windows 12: Command (Windows) + Q opens the file Library.
-		// Q is key code 16 in the standard Haiku key map.
-		if (keyMessage->what == B_KEY_DOWN && key == 16
+		// Use the translated character rather than a hard-coded physical
+		// key code, which differs from the character's position in the key map.
+		if (keyMessage->what == B_KEY_DOWN
+			&& (rawChar == 'q' || rawChar == 'Q')
 			&& (modifiers & B_COMMAND_KEY) != 0) {
 			if (be_roster != NULL)
 				be_roster->Launch("application/x-vnd.Be-TRAK");
