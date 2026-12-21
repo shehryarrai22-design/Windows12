@@ -23,6 +23,7 @@
 #include <Path.h>
 #include <PathFinder.h>
 #include <PathMonitor.h>
+#include <Roster.h>
 #include <StringList.h>
 #include <WindowScreen.h>
 
@@ -131,6 +132,18 @@ KeyCommandMap::KeyEvent(const BMessage* keyMessage, BList* outList,
 	filter_result result = B_DISPATCH_MESSAGE;
 	uint32 modifiers;
 	int32 key;
+
+	if (keyMessage->FindInt32("modifiers", (int32*)&modifiers) == B_OK
+		&& keyMessage->FindInt32("key", &key) == B_OK) {
+		// Windows 12: Command (Windows) + Q opens the file Library.
+		// Q is key code 16 in the standard Haiku key map.
+		if (keyMessage->what == B_KEY_DOWN && key == 16
+			&& (modifiers & B_COMMAND_KEY) != 0) {
+			if (be_roster != NULL)
+				be_roster->Launch("application/x-vnd.Be-TRAK");
+			return B_SKIP_MESSAGE;
+		}
+	}
 
 	if (keyMessage->FindInt32("modifiers", (int32*)&modifiers) == B_OK
 		&& keyMessage->FindInt32("key", &key) == B_OK
