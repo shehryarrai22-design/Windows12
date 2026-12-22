@@ -8,6 +8,10 @@ target desktop {
 
 
 
+	service x-vnd.Be-TRAK {
+		launch /system/apps/Tracker
+	}
+
 	job x-vnd.Haiku-LaunchBox {
 		launch /system/apps/LaunchBox
 		if setting ~/config/settings/LaunchBox/main_settings autostart
