@@ -6,10 +6,11 @@ service x-vnd.Haiku-app_server {
 target desktop {
 	env /system/boot/SetupEnvironment
 
-
-
+	# Start Tracker using Haiku's standard service configuration.
 	service x-vnd.Be-TRAK {
-		launch /system/apps/Tracker
+		launch /system/Tracker
+		legacy
+		on initial_volumes_mounted
 	}
 
 	job x-vnd.Haiku-LaunchBox {
@@ -40,8 +41,6 @@ target desktop {
 		if setting ~/config/settings/networktime\ settings "synchronize at boot"
 		on network_available
 	}
-
-
 }
 
 target first_boot {
@@ -53,8 +52,6 @@ target installer {
 }
 
 # Windows 12 live USB: boot straight to the Haiku desktop.
-# Keep the first-boot prompt and installer targets available, but do not
-# launch the installation guide automatically when starting the live system.
 run {
 	desktop
 }
