@@ -22,3 +22,7 @@ done
 # To launch certain applications at boot-up, put links to those applications in
 # the above boot launch directory.
 
+
+# Windows 12: provide one desktop entry that opens the Home folder.
+mkdir -p "$HOME/Desktop"
+ln -sfn "$HOME" "$HOME/Desktop/Tracker"
